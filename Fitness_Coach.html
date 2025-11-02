@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Coach Bot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(120deg, #3c3139, #68688e);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 600px;
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+            background-color: #1b1616;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .chat-header {
+            padding: 10px 20px;
+            background-color: #a40f0f;
+            color: rgb(255, 255, 255);
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #f9f9f9;
+        }
+
+        .chat-input {
+            padding: 10px;
+            background-color: #fff;
+            border-top: 1px solid #ccc;
+        }
+
+        .message {
+            margin-bottom: 10px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .message.bot {
+            text-align: left;
+        }
+
+        .message.bot .bubble {
+            background-color: #e0e0e0;
+            display: inline-block;
+            padding: 10px;
+            border-radius: 10px;
+            max-width: 80%;
+            animation: bubblePop 0.6s ease-out;
+        }
+
+        .message.user {
+            text-align: right;
+        }
+
+        .message.user .bubble {
+            background-color: #a40f0f;
+            color: white;
+            display: inline-block;
+            padding: 10px;
+            border-radius: 10px;
+            max-width: 80%;
+            animation: bubblePop 0.6s ease-out;
+        }
+
+        .chat-input input, .chat-input select, .chat-input button {
+            font-size: 18px;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 100%;
+            margin-bottom: 10px;
+            opacity: 0;
+            animation: fadeIn 0.8s forwards;
+        }
+
+        .chat-input input:focus, .chat-input select:focus, .chat-input button:focus {
+            outline: none;
+            border-color: #be280e;
+        }
+
+        .chat-input button {
+            background-color: #a40f0f;
+            color: white;
+            border: none;
+            cursor: pointer;
+            animation: buttonPop 0.6s ease-out;
+        }
+
+        .chat-input button:hover {
+            transform: scale(1.1);
+            transition: transform 0.3s ease-in-out;
+        }
+
+        @keyframes slideUp {
+            0% {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            100% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeIn {
+            0% {
+                opacity: 0;
+            }
+            100% {
+                opacity: 1;
+            }
+        }
+
+        @keyframes bubblePop {
+            0% {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes buttonPop {
+            0% {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">Health Coach Bot</div>
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="chat-input" id="chat-input"></div>
+    </div>
+
+    <script>
+        const chatMessages = document.getElementById("chat-messages");
+        const chatInput = document.getElementById("chat-input");
+        let userData = {};
+
+        function appendMessage(sender, text) {
+            const messageDiv = document.createElement("div");
+            messageDiv.classList.add("message", sender);
+            const bubbleDiv = document.createElement("div");
+            bubbleDiv.classList.add("bubble");
+            bubbleDiv.textContent = text;
+            messageDiv.appendChild(bubbleDiv);
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function startChatFlow() {
+            appendMessage("bot", "Hello! Welcome to Health Coach Bot. What is your username?");
+            chatInput.innerHTML = `
+                <input type="text" id="username-input" placeholder="Enter your username...">
+                <button onclick="setUsername()">Submit</button>
+            `;
+            animateChatInput();
+        }
+
+        function setUsername() {
+            const username = document.getElementById("username-input").value.trim();
+            if (username) {
+                userData.username = username;
+                appendMessage("user", username);
+                appendMessage("bot", "What is your gender?");
+                chatInput.innerHTML = `
+                    <select id="gender-select">
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <button onclick="setGender()">Submit</button>
+                `;
+                animateChatInput();
+            }
+        }
+
+        function setGender() {
+            const gender = document.getElementById("gender-select").value;
+            if (gender) {
+                userData.gender = gender;
+                appendMessage("user", `Gender: ${gender.charAt(0).toUpperCase() + gender.slice(1)}`);
+                appendMessage("bot", `How old are you, ${userData.username}?`);
+                chatInput.innerHTML = `
+                    <input type="number" id="age-input" placeholder="Enter your age...">
+                    <button onclick="setAge()">Submit</button>
+                `;
+                animateChatInput();
+            }
+        }
+
+        function setAge() {
+            const age = document.getElementById("age-input").value.trim();
+            if (age && !isNaN(age)) {
+                userData.age = parseInt(age);
+                appendMessage("user", age);
+                appendMessage("bot", "What's your height in cm?");
+                chatInput.innerHTML = `
+                    <input type="number" id="height-input" placeholder="Enter your height...">
+                    <button onclick="setHeight()">Submit</button>
+                `;
+                animateChatInput();
+            }
+        }
+
+        function setHeight() {
+            const height = document.getElementById("height-input").value.trim();
+            if (height && !isNaN(height)) {
+                userData.height = parseInt(height);
+                appendMessage("user", `${height} cm`);
+                appendMessage("bot", "What's your weight in kg?");
+                chatInput.innerHTML = `
+                    <input type="number" id="weight-input" placeholder="Enter your weight...">
+                    <button onclick="setWeight()">Submit</button>
+                `;
+                animateChatInput();
+            }
+        }
+
+        function setWeight() {
+            const weight = document.getElementById("weight-input").value.trim();
+            if (weight && !isNaN(weight)) {
+                userData.weight = parseFloat(weight);
+                appendMessage("user", `${weight} kg`);
+                appendMessage("bot", "What health condition do you want to focus on?");
+                chatInput.innerHTML = `
+                    <select id="condition-select">
+                        <option value="strength">Strength</option>
+                        <option value="endurance">Endurance</option>
+                        <option value="flexibility">Flexibility</option>
+                    </select>
+                    <button onclick="setCondition()">Submit</button>
+                `;
+                animateChatInput();
+            }
+        }
+
+        function setCondition() {
+            const condition = document.getElementById("condition-select").value;
+            if (condition) {
+                userData.condition = condition;
+                appendMessage("user", `Health Condition: ${condition.charAt(0).toUpperCase() + condition.slice(1)}`);
+                appendMessage("bot", "Please select your fitness goal.");
+                chatInput.innerHTML = `
+                    <select id="goal-select">
+                        <option value="gain">Weight Gain</option>
+                        <option value="loss">Weight Loss</option>
+                        <option value="maintain">Maintain Weight</option>
+                    </select>
+                    <button onclick="setGoal()">Submit</button>
+                `;
+                animateChatInput();
+            }
+        }
+
+        function setGoal() {
+            const goal = document.getElementById("goal-select").value;
+            if (goal) {
+                userData.goal = goal;
+                appendMessage("user", `Goal: ${goal === "gain" ? "Weight Gain" : goal === "loss" ? "Weight Loss" : "Maintain Weight"}`);
+                calculateBMI();
+            }
+        }
+
+        function setDietPreference() {
+            const dietPreference = document.getElementById("diet-preference").value.trim();
+            userData.dietPreference = dietPreference ? dietPreference : "None";
+            appendMessage("user", dietPreference || "None");
+            calculateBMI();
+        }
+
+        function animateChatInput() {
+            setTimeout(() => {
+                const inputs = document.querySelectorAll(".chat-input input, .chat-input select, .chat-input button");
+                inputs.forEach(input => input.style.opacity = 1);
+            }, 200);
+        }
+
+        function calculateBMI() {
+            const { height, weight, goal, condition } = userData;
+            const heightInMeters = height / 100;
+            const bmi = (weight / (heightInMeters * heightInMeters)).toFixed(2);
+            userData.bmi = bmi;
+        
+            // Classify BMI
+            let classification = "";
+            if (bmi < 18.5) {
+                classification = "Unfit (Underweight)";
+            } else if (bmi >= 18.5 && bmi < 24.9) {
+                classification = "Fit (Healthy weight)";
+            } else if (bmi >= 25 && bmi < 29.9) {
+                classification = "Unfit (Overweight)";
+            } else {
+                classification = "Obese";
+            }
+        
+            appendMessage("bot", `Your BMI is ${bmi}, which is classified as: ${classification}.`);
+        
+            appendMessage("bot", `Based on your goal (${goal}) and condition (${condition}), here are your personalized recommendations:`);
+        
+            if (goal === "loss") {
+                displayWeightLossPlan();
+            } else if (goal === "gain") {
+                displayWeightGainPlan();
+            } else {
+                displayWeightMaintenancePlan();
+            }
+        }
+
+        function displayWeightLossPlan() {
+            appendMessage("bot", "Workout Plan for Weight Loss (Week 1):");
+            appendMessage("bot", "Day 1: Full Body Cardio - Jump Rope, Burpees, Mountain Climbers, Squat Jumps, High Knees, Push-ups, Plank");
+            appendMessage("bot", "Day 2: Lower Body Focus - Squats (4 sets of 12 reps), Lunges (3 sets of 15 reps each leg), Step-ups (4 sets of 12 reps), Glute Bridges (4 sets of 15 reps), Deadlifts (4 sets of 10 reps), Box Jumps (3 sets of 10 reps)");
+            appendMessage("bot", "Day 3: Core & Abs - Russian Twists (3 sets of 20 reps), Plank (3 sets of 30 secs), Leg Raises (3 sets of 15 reps), Bicycle Crunches (4 sets of 15 reps), Sit-ups (3 sets of 20 reps)");
+            appendMessage("bot", "Day 4: Upper Body Push - Push-ups (4 sets of 12 reps), Bench Press (4 sets of 10 reps), Shoulder Press (3 sets of 12 reps), Tricep Dips (3 sets of 15 reps)");
+            appendMessage("bot", "Day 5: Upper Body Pull - Rows (4 sets of 12 reps), Deadlifts (4 sets of 10 reps), Pull-ups (3 sets of 8 reps), Bicep Curls (3 sets of 15 reps)");
+            appendMessage("bot", "Day 6: Active Recovery - Yoga (30 mins), Pilates (30 mins), Stretching (20 mins)");
+            appendMessage("bot", "Day 7: Rest Day");
+
+            appendMessage("bot", "Diet Plan for Weight Loss:");
+            appendMessage("bot", "Day 1: Breakfast: Oatmeal with Berries, Lunch: Grilled Chicken Salad, Dinner: Grilled Salmon with Steamed Vegetables, Snacks: Apple, Greek Yogurt");
+            appendMessage("bot", "Day 2: Breakfast: Smoothie (Spinach, Banana, Almond Milk), Lunch: Quinoa Salad with Veggies, Dinner: Baked Chicken with Rice, Snacks: Almonds, Carrot Sticks");
+            appendMessage("bot", "Day 3: Breakfast: Scrambled Eggs with Avocado, Lunch: Turkey Sandwich, Dinner: Grilled Salmon with Sweet Potatoes, Snacks: Mixed Nuts");
+            appendMessage("bot", "Day 4: Breakfast: Greek Yogurt with Honey and Berries, Lunch: Chicken Caesar Salad, Dinner: Grilled Veggies with Quinoa, Snacks: Cucumber Slices with Hummus");
+            appendMessage("bot", "Day 5: Breakfast: Whole Wheat Toast with Peanut Butter, Lunch: Tuna Salad, Dinner: Grilled Chicken with Roasted Veggies, Snacks: Protein Shake");
+            appendMessage("bot", "Day 6: Breakfast: Avocado Toast with Eggs, Lunch: Grilled Chicken Wrap, Dinner: Beef Stir-fry with Rice, Snacks: Hard-boiled Eggs");
+            appendMessage("bot", "Day 7: Breakfast: Smoothie with Spinach, Fruit, and Almond Milk, Lunch: Lentil Soup, Dinner: Baked Chicken, Snacks: Greek Yogurt");
+        }
+
+        function displayWeightGainPlan() {
+            appendMessage("bot", "Workout Plan for Weight Gain (Week 1):");
+            appendMessage("bot", "Day 1: Full Body Strength - Deadlifts (4 sets of 8 reps), Squats (4 sets of 10 reps), Bench Press (4 sets of 8 reps), Pull-ups (3 sets of 6 reps), Lunges (4 sets of 12 reps)");
+            appendMessage("bot", "Day 2: Lower Body Focus - Leg Press (4 sets of 10 reps), Romanian Deadlifts (4 sets of 8 reps), Step-ups (4 sets of 12 reps), Hamstring Curls (3 sets of 10 reps)");
+            appendMessage("bot", "Day 3: Core & Abs - Weighted Crunches (4 sets of 12 reps), Plank (3 sets of 30 secs), Cable Crunches (4 sets of 12 reps), Ab Rollouts (3 sets of 8 reps)");
+            appendMessage("bot", "Day 4: Upper Body Push - Bench Press (4 sets of 10 reps), Shoulder Press (4 sets of 8 reps), Tricep Dips (4 sets of 12 reps)");
+            appendMessage("bot", "Day 5: Upper Body Pull - Rows (4 sets of 12 reps), Deadlifts (4 sets of 10 reps), Bicep Curls (3 sets of 12 reps), Shrugs (3 sets of 15 reps)");
+            appendMessage("bot", "Day 6: Full Body Compound Lifts - Squats (4 sets of 8 reps), Deadlifts (4 sets of 6 reps), Pull-ups (3 sets of 6 reps)");
+            appendMessage("bot", "Day 7: Rest Day");
+
+            appendMessage("bot", "Diet Plan for Weight Gain:");
+            appendMessage("bot", "Day 1: Breakfast: Scrambled Eggs with Toast, Lunch: Turkey Sandwich, Dinner: Grilled Steak with Potatoes, Snacks: Protein Shake, Peanut Butter on Toast");
+            appendMessage("bot", "Day 2: Breakfast: Pancakes with Maple Syrup, Lunch: Grilled Chicken with Rice, Dinner: Grilled Salmon with Sweet Potatoes, Snacks: Granola Bars");
+            appendMessage("bot", "Day 3: Breakfast: Smoothie with Protein, Banana, Oats, Lunch: Chicken Caesar Wrap, Dinner: Beef Stir-fry, Snacks: Protein Bar");
+            appendMessage("bot", "Day 4: Breakfast: Omelet with Veggies, Lunch: Turkey and Cheese Sandwich, Dinner: Grilled Chicken with Quinoa, Snacks: Almond Butter with Apple");
+            appendMessage("bot", "Day 5: Breakfast: Avocado Toast with Eggs, Lunch: Chicken Tacos, Dinner: Grilled Pork with Vegetables, Snacks: Greek Yogurt with Berries");
+            appendMessage("bot", "Day 6: Breakfast: Bagel with Cream Cheese and Smoked Salmon, Lunch: Quinoa Salad with Chicken, Dinner: Steak with Sweet Potatoes, Snacks: Mixed Nuts");
+            appendMessage("bot", "Day 7: Breakfast: Smoothie with Protein and Fruit, Lunch: Tuna Salad, Dinner: Grilled Lamb with Potatoes, Snacks: Hummus and Veggies");
+        }
+
+        function displayWeightMaintenancePlan() {
+            appendMessage("bot", "Workout Plan for Weight Maintenance (Week 1):");
+            appendMessage("bot", "Day 1: Full Body Circuit - Squats (4 sets of 12 reps), Push-ups (4 sets of 15 reps), Plank (3 sets of 30 secs), Lunges (3 sets of 12 reps each leg), Dumbbell Rows (3 sets of 12 reps), Jumping Jacks (4 sets of 20 secs)");
+            appendMessage("bot", "Day 2: Upper Body Strength - Bench Press (4 sets of 10 reps), Shoulder Press (4 sets of 10 reps), Pull-ups (3 sets of 8 reps), Tricep Dips (3 sets of 12 reps), Bicep Curls (4 sets of 12 reps)");
+            appendMessage("bot", "Day 3: Core & Abs - Plank (3 sets of 30 secs), Leg Raises (3 sets of 15 reps), Russian Twists (3 sets of 20 reps), Bicycle Crunches (4 sets of 15 reps), V-ups (3 sets of 12 reps)");
+            appendMessage("bot", "Day 4: Cardio - Jogging (30 mins), Cycling (30 mins), HIIT Intervals (20 mins), Jump Rope (15 mins)");
+            appendMessage("bot", "Day 5: Lower Body Strength - Squats (4 sets of 12 reps), Deadlifts (4 sets of 10 reps), Lunges (4 sets of 12 reps), Glute Bridges (4 sets of 15 reps), Calf Raises (3 sets of 20 reps)");
+            appendMessage("bot", "Day 6: Full Body Stretching - Yoga (30 mins), Pilates (30 mins), Stretching (20 mins)");
+            appendMessage("bot", "Day 7: Rest Day");
+
+            appendMessage("bot", "Diet Plan for Weight Maintenance:");
+            appendMessage("bot", "Day 1: Breakfast: Oatmeal with Berries, Lunch: Grilled Chicken Salad, Dinner: Grilled Salmon with Steamed Vegetables, Snacks: Apple, Greek Yogurt");
+            appendMessage("bot", "Day 2: Breakfast: Smoothie (Spinach, Banana, Almond Milk), Lunch: Quinoa Salad with Veggies, Dinner: Baked Chicken with Rice, Snacks: Almonds, Carrot Sticks");
+            appendMessage("bot", "Day 3: Breakfast: Scrambled Eggs with Avocado, Lunch: Turkey Sandwich, Dinner: Grilled Salmon with Sweet Potatoes, Snacks: Mixed Nuts");
+            appendMessage("bot", "Day 4: Breakfast: Greek Yogurt with Honey and Berries, Lunch: Chicken Caesar Salad, Dinner: Grilled Veggies with Quinoa, Snacks: Cucumber Slices with Hummus");
+            appendMessage("bot", "Day 5: Breakfast: Whole Wheat Toast with Peanut Butter, Lunch: Tuna Salad, Dinner: Grilled Chicken with Roasted Veggies, Snacks: Protein Shake");
+            appendMessage("bot", "Day 6: Breakfast: Avocado Toast with Eggs, Lunch: Grilled Chicken Wrap, Dinner: Beef Stir-fry with Rice, Snacks: Hard-boiled Eggs");
+            appendMessage("bot", "Day 7: Breakfast: Smoothie with Spinach, Fruit, and Almond Milk, Lunch: Lentil Soup, Dinner: Baked Chicken, Snacks: Greek Yogurt");
+        }
+
+        startChatFlow();
+    </script>
+</body>
+</html>
